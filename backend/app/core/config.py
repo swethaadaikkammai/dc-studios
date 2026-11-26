@@ -20,6 +20,11 @@ class Settings(BaseSettings):
         "http://localhost",
         "https://localhost",
         "capacitor://localhost",
+        # Production - Vercel frontend
+        "https://dc-studios.vercel.app",
+        "https://dc-studios-git-main-swethaadaikkammai.vercel.app",
+        # Allow all vercel preview deployments
+        "https://dc-studios-swethaadaikkammai.vercel.app",
     ]
     
     # Campus default configurations

@@ -63,3 +63,8 @@ pnpm-debug.log*
 *.swo
 .DS_Store
 Thumbs.db
+
+# SQLite DB files
+*.db
+*.db-shm
+*.db-wal
