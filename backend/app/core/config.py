@@ -23,8 +23,9 @@ class Settings(BaseSettings):
         # Production - Vercel frontend
         "https://dc-studios.vercel.app",
         "https://dc-studios-git-main-swethaadaikkammai.vercel.app",
-        # Allow all vercel preview deployments
         "https://dc-studios-swethaadaikkammai.vercel.app",
+        # Production - Koyeb frontend (if hosted there)
+        "https://dc-studios.koyeb.app",
     ]
     
     # Campus default configurations
