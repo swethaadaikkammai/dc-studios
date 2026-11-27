@@ -1,3 +1,4 @@
+import os
 import pytest
 from datetime import datetime, timedelta
 import pytz
@@ -19,8 +20,9 @@ from app.models.audit_log import AuditLog
 from app.core.security import hash_password, create_access_token
 from app.patterns.club_config_singleton import ClubConfig
 
-TEST_DATABASE_URL = "postgresql+psycopg2://postgres@localhost:5433/vit_dance_booking_test"
-test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "sqlite:///./test_runner.db")
+connect_args = {"check_same_thread": False} if TEST_DATABASE_URL.startswith("sqlite") else {}
+test_engine = create_engine(TEST_DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
 TestSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
@@ -66,6 +68,16 @@ def setup_test_db():
     mirage_head = db.query(User).filter(User.username == "mirage_head").first()
     if mirage_head and not mirage_head.whatsapp_number:
         mirage_head.whatsapp_number = "+91 7010734009"
+    admin = db.query(User).filter(User.username == "admin").first()
+    if not admin:
+        admin = User(
+            username="admin",
+            email="admin@vitdance.ac.in",
+            password_hash=hash_password("Admin@12345"),
+            role="ADMIN",
+            is_active=True
+        )
+        db.add(admin)
     db.commit()
     ClubConfig.get_instance().reload(db)
     db.close()

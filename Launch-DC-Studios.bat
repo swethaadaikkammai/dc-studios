@@ -18,7 +18,11 @@ if /i "%BE_RUNNING%"=="True" (
     echo [OK] FastAPI Backend is already active on port 8001.
 ) else (
     echo [*] Starting FastAPI Backend on port 8001...
-    start "DCStudios-Backend" /D "%BACKEND_DIR%" cmd /k "set PYTHONPATH=%BACKEND_DIR%;%BACKEND_DIR%\.venv\Lib\site-packages&& python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload"
+    if exist "%BACKEND_DIR%\.venv\Scripts\python.exe" (
+        start "DCStudios-Backend" /D "%BACKEND_DIR%" cmd /k "set PYTHONPATH=%BACKEND_DIR%&& \"%BACKEND_DIR%\.venv\Scripts\python.exe\" -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload"
+    ) else (
+        start "DCStudios-Backend" /D "%BACKEND_DIR%" cmd /k "set PYTHONPATH=%BACKEND_DIR%;%BACKEND_DIR%\.venv\Lib\site-packages&& python -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload"
+    )
     timeout /t 3 /nobreak >nul
 )
 
