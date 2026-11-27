@@ -3,10 +3,15 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from app.core.config import settings
 
 db_url = settings.DATABASE_URL
+# Normalize postgres:// → postgresql://
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
+# Force psycopg2 driver explicitly (SQLAlchemy 2.x defaults to psycopg v3 otherwise)
+if db_url.startswith("postgresql://"):
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 _is_sqlite = db_url.startswith("sqlite")
+
 
 if _is_sqlite:
     engine = create_engine(
