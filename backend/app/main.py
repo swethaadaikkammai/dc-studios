@@ -53,6 +53,14 @@ async def lifespan(app: FastAPI):
     # Startup: Load latest club settings into process-level ClubConfig singleton
     db = SessionLocal()
     try:
+        # Auto-seed only if the database has no users and no rooms yet (fresh DB)
+        from app.models.user import User
+        from app.models.room import Room
+        if db.query(User).count() == 0 and db.query(Room).count() == 0:
+            print("[Lifespan] Empty database detected; running initial seed...")
+            from scripts.seed import seed_database
+            seed_database()
+
         ClubConfig.get_instance().reload(db)
         print("[Lifespan] Loaded active ClubConfig settings into memory.")
 
@@ -137,11 +145,32 @@ app.include_router(approvals.router, prefix="/api")
 @app.get("/health", tags=["Health"])
 def health_check():
     """Health check endpoint for Render, container orchestrators, and monitoring."""
+    db_status = "connected"
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception as e:
+        db_status = f"error: {type(e).__name__}"
+
     return {
-        "status": "healthy",
+        "status": "healthy" if db_status == "connected" else "degraded",
+        "database": db_status,
         "service": settings.PROJECT_NAME,
         "environment": settings.ENVIRONMENT
     }
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Ensure unexpected errors return JSON through CORSMiddleware instead of bare 500 text."""
+    print(f"[UnhandledException] {request.method} {request.url.path}: {type(exc).__name__}: {exc}")
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "detail": "Internal server error. Please try again or verify database connectivity.",
+            "error_type": "INTERNAL_SERVER_ERROR",
+        },
+    )
 
 
 # Centralized Domain Exception Handlers

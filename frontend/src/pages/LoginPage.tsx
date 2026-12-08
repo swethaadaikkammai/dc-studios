@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, ApiError } from '../services/api';
@@ -13,6 +13,18 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isWakingUp, setIsWakingUp] = useState(false);
+  const wakingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (isLoading) {
+      wakingTimerRef.current = setTimeout(() => setIsWakingUp(true), 5000);
+    } else {
+      if (wakingTimerRef.current) clearTimeout(wakingTimerRef.current);
+      setIsWakingUp(false);
+    }
+    return () => { if (wakingTimerRef.current) clearTimeout(wakingTimerRef.current); };
+  }, [isLoading]);
 
   // Forgot Password Modal State
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
@@ -152,8 +164,13 @@ export const LoginPage: React.FC = () => {
               disabled={isLoading}
               className="w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-[#356AE6] hover:bg-blue-600 transition-colors shadow-sm disabled:opacity-50 cursor-pointer mt-2"
             >
-              {isLoading ? 'Signing In...' : 'Sign In'}
+              {isLoading ? 'Connecting...' : 'Sign In'}
             </button>
+            {isWakingUp && (
+              <p className="text-center text-xs text-amber-400 mt-2 animate-pulse">
+                ⏳ Server is waking up — auto-retrying. Please wait up to 60s...
+              </p>
+            )}
 
             {/* Forgot Password Link */}
             <div className="text-center pt-1">

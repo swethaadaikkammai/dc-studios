@@ -34,8 +34,12 @@ self.addEventListener('activate', (event) => {
 
 // Network-first strategy with cache fallback for smooth app experience
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests and skip API / dynamic endpoints
-  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
+  // Only handle same-origin GET requests and skip API / dynamic endpoints
+  if (
+    event.request.method !== 'GET' ||
+    !event.request.url.startsWith(self.location.origin) ||
+    event.request.url.includes('/api/')
+  ) {
     return;
   }
 

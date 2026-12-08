@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types';
-import { api } from '../services/api';
+import { api, HEALTH_URL } from '../services/api';
 
 interface AuthContextType {
   user: User | null;
@@ -17,8 +17,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // Background pre-warm ping to Render to reduce cold start latency
-    fetch('https://dc-studios.onrender.com/health').catch(() => {});
+    // Background pre-warm ping to backend to reduce cold start latency
+    fetch(HEALTH_URL).catch(() => {});
 
     async function loadUser() {
       const token = localStorage.getItem('token');

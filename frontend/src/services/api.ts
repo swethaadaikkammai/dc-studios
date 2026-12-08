@@ -14,6 +14,11 @@ import {
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'https://dc-studios.onrender.com/api';
+export const HEALTH_URL = `${API_BASE.replace(/\/api\/?$/, '')}/health`;
+
+const RETRYABLE_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
+const REQUEST_TIMEOUT_MS = 25000;
+const RETRY_DELAY_MS = 5000;
 
 class ApiError extends Error {
   status: number;
@@ -25,7 +30,9 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+async function request<T>(endpoint: string, options: RequestInit = {}, retries = 10): Promise<T> {
   const token = localStorage.getItem('token');
   const headers = new Headers(options.headers || {});
 
@@ -37,19 +44,35 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers.set('Authorization', `Bearer ${token}`);
   }
 
+  const controller = !options.signal ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${endpoint}`, {
       ...options,
       headers,
-      credentials: 'include', // Includes HTTP-only session cookies
+      credentials: 'include',
+      signal: options.signal ?? controller?.signal,
     });
   } catch (netErr: any) {
+    if (timeoutId) clearTimeout(timeoutId);
+    // Auto-retry to handle Render free-tier cold starts and transient mobile network blips
+    if (retries > 0) {
+      await sleep(RETRY_DELAY_MS);
+      return request<T>(endpoint, options, retries - 1);
+    }
     throw new ApiError(
-      'Server is waking up or temporarily unreachable. If on Render free tier, please wait 30-45 seconds for cold start and try again.',
+      'Server is unreachable after multiple attempts. Please check your internet connection and try again.',
       0,
       { isNetworkError: true }
     );
+  }
+  if (timeoutId) clearTimeout(timeoutId);
+
+  if (RETRYABLE_STATUSES.has(response.status) && retries > 0) {
+    await sleep(RETRY_DELAY_MS);
+    return request<T>(endpoint, options, retries - 1);
   }
 
   if (response.status === 204) {
@@ -65,6 +88,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   return data as T;
 }
+
 
 export const api = {
   // Auth
