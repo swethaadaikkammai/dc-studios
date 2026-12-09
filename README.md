@@ -5,7 +5,7 @@
 
 ---
 
-## 🌟 Key Capabilities
+## Key Capabilities
 
 1. **Mandatory Rolling 72-Hour Advance Booking Rule**:
    - Dance studios may be booked only within the next 72 hours from authoritative server time: `[server_now, server_now + 72h)`.
@@ -30,7 +30,7 @@
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons, React Router, TanStack Query, React Hook Form, Zod, date-fns.
 - **Backend**: Python 3.14, FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, PostgreSQL 18, Argon2id (`argon2-cffi`), python-jose.
@@ -39,7 +39,7 @@
 
 ---
 
-## 🏛️ Seeded Studios & Teams
+## Seeded Studios & Teams
 
 ### Exactly Two Active Dance Studios
 1. **Dance Room 1 - PRP201**
@@ -58,7 +58,7 @@
 
 ---
 
-## 👥 Seeded Demonstration Accounts
+##  Seeded Demonstration Accounts
 
 For local evaluation, the following pre-configured accounts are ready to sign in immediately:
 
@@ -72,7 +72,7 @@ For local evaluation, the following pre-configured accounts are ready to sign in
 
 ---
 
-## 🚀 Local Quickstart Guide
+## Local Quickstart Guide
 
 ### 1. Database Setup
 Ensure PostgreSQL is running on port 5433 with database `vit_dance_booking` and extension `btree_gist`:
@@ -107,7 +107,7 @@ Open your browser at: `http://localhost:5173`
 
 ---
 
-## 🧪 Running Automated Tests
+## Running Automated Tests
 
 Run the full pytest suite (including PostgreSQL live concurrency and race tests):
 ```bash
@@ -118,7 +118,7 @@ cd backend
 
 ---
 
-## 📚 Architectural & Design Pattern Documentation
+##  Architectural & Design Pattern Documentation
 
 - [ARCHITECTURE.md](file:///C:/Users/srira/.gemini/antigravity/scratch/vit-dance-studio-booking/ARCHITECTURE.md): Complete system architecture, sequence diagrams, ER schema, role matrix, and deployment topology.
 - [DESIGN_PATTERNS.md](file:///C:/Users/srira/.gemini/antigravity/scratch/vit-dance-studio-booking/DESIGN_PATTERNS.md): In-depth walkthrough of all 6 design patterns, classes, methods, and tests.
