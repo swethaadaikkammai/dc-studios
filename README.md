@@ -58,20 +58,6 @@
 
 ---
 
-##  Seeded Demonstration Accounts
-
-For local evaluation, the following pre-configured accounts are ready to sign in immediately:
-
-| Role | Username | Password | Email | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `Admin@12345` | `admin@vitdance.ac.in` | Full system control, user provisioning, audit trail |
-| **Board Member** | `board_lead` | `Board@12345` | `board.lead@vitdance.ac.in` | Permitted to book for Mirage, Unitrix, Riwayaat, Chargers |
-| **Team Head** | `mirage_head` | `Mirage@12345` | `mirage.head@vitdance.ac.in` | Assigned to **Mirage** |
-| **Team Head** | `unitrix_head` | `Unitrix@12345` | `unitrix.head@vitdance.ac.in` | Assigned to **Unitrix** |
-| **Team Head** | `bbc_head` | `Bbc@12345` | `bbc.head@vitdance.ac.in` | Assigned to **Bollywood Badmash Company (BBC)** |
-
----
-
 ## Local Quickstart Guide
 
 ### 1. Database Setup
